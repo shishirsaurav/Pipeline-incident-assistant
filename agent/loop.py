@@ -1,4 +1,4 @@
-"""Gemini tool-calling investigation loop (Phase 3: get_logs + get_schema)."""
+"""Gemini tool-calling investigation loop (all 5 read-only tools)."""
 
 from __future__ import annotations
 
@@ -17,10 +17,11 @@ from pydantic import ValidationError
 
 from agent.prompts import SYSTEM_PROMPT, build_prompt, build_repair_prompt
 from agent.schemas import InvestigationResult, Report, ToolCallTrace
-from agent.tools.airflow import get_logs
-from agent.tools.database import get_schema
+from agent.tools.airflow import get_logs, get_run_history
+from agent.tools.database import get_schema, run_readonly_sql
+from agent.tools.search import search_runbooks
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_MAX_STEPS = 8
 LLM_MAX_RETRIES = 3
 
@@ -45,6 +46,23 @@ TOOL_DECLARATIONS = types.Tool(
             ),
         ),
         types.FunctionDeclaration(
+            name="get_run_history",
+            description=(
+                "List recent Airflow DAG runs and task states to check if a failure is isolated or recurring."
+            ),
+            parameters=types.Schema(
+                type=types.Type.OBJECT,
+                properties={
+                    "dag_id": types.Schema(type=types.Type.STRING, description="Airflow DAG ID."),
+                    "limit": types.Schema(
+                        type=types.Type.INTEGER,
+                        description="Number of recent runs to return (max 20, default 10).",
+                    ),
+                },
+                required=["dag_id"],
+            ),
+        ),
+        types.FunctionDeclaration(
             name="get_schema",
             description=(
                 "Compare current columns of a CSV source (e.g. 'sales.csv') or Postgres table "
@@ -59,6 +77,39 @@ TOOL_DECLARATIONS = types.Tool(
                     ),
                 },
                 required=["source"],
+            ),
+        ),
+        types.FunctionDeclaration(
+            name="run_readonly_sql",
+            description=(
+                "Run a single read-only SELECT query against appdb (max 50 rows, 10s timeout) "
+                "to inspect raw_*, clean_*, or summary tables."
+            ),
+            parameters=types.Schema(
+                type=types.Type.OBJECT,
+                properties={
+                    "query": types.Schema(
+                        type=types.Type.STRING,
+                        description="Single SELECT query in PostgreSQL dialect.",
+                    ),
+                },
+                required=["query"],
+            ),
+        ),
+        types.FunctionDeclaration(
+            name="search_runbooks",
+            description=(
+                "Hybrid vector + full-text search over incident runbooks. Returns top 5 chunks with source filenames."
+            ),
+            parameters=types.Schema(
+                type=types.Type.OBJECT,
+                properties={
+                    "query": types.Schema(
+                        type=types.Type.STRING,
+                        description="Error message or symptom keywords to search for.",
+                    ),
+                },
+                required=["query"],
             ),
         ),
     ]
@@ -126,9 +177,21 @@ def _build_tool_dispatch(
         use_data_file = data_file if (data_file and source.endswith(".csv")) else None
         return get_schema(source=source, data_file=use_data_file)
 
+    def _run_get_run_history(args: dict[str, Any]) -> dict[str, Any]:
+        return get_run_history(dag_id=args["dag_id"], limit=args.get("limit", 10))
+
+    def _run_readonly_sql(args: dict[str, Any]) -> dict[str, Any]:
+        return run_readonly_sql(query=args["query"])
+
+    def _run_search_runbooks(args: dict[str, Any]) -> dict[str, Any]:
+        return search_runbooks(query=args["query"])
+
     return {
         "get_logs": _run_get_logs,
+        "get_run_history": _run_get_run_history,
         "get_schema": _run_get_schema,
+        "run_readonly_sql": _run_readonly_sql,
+        "search_runbooks": _run_search_runbooks,
     }
 
 

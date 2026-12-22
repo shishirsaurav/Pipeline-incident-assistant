@@ -1,21 +1,122 @@
-"""Database and schema inspection tools (Phase 3: get_schema)."""
+"""Database and schema inspection tools (get_schema + strict read-only SQL)."""
 
 from __future__ import annotations
 
 import csv
+import datetime as dt
+import decimal
 import json
 import os
 from pathlib import Path
 from typing import Any
 
 import psycopg
+import sqlglot
+from sqlglot import exp
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
+DEFAULT_MAX_ROWS = 50
+DEFAULT_TIMEOUT_MS = 10_000
+BLOCKED_TABLES = {"investigations", "runbook_chunks"}
+BLOCKED_NODE_TYPES = (
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Drop,
+    exp.Create,
+    exp.Alter,
+    exp.TruncateTable,
+    exp.Command,
+    exp.Into,
+    exp.Lock,
+)
 
 
 def get_appdb_url() -> str:
     return os.environ.get("APPDB_URL", "postgresql://app:app@localhost:5433/sales")
+
+
+def get_appdb_ro_url() -> str:
+    return os.environ.get("APPDB_RO_URL", "postgresql://agent_ro:agent_ro@localhost:5433/sales")
+
+
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, (dt.date, dt.datetime)):
+        return value.isoformat()
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    return value
+
+
+def validate_readonly_sql(query: str) -> str:
+    """Ensure SQL parses as a single read-only SELECT statement."""
+    cleaned = query.strip()
+    if not cleaned:
+        raise ValueError("SQL query must not be empty.")
+
+    statements = sqlglot.parse(cleaned, read="postgres")
+    non_empty = [s for s in statements if s is not None]
+    if len(non_empty) != 1:
+        raise ValueError(f"Expected exactly 1 SQL statement, got {len(non_empty)}.")
+
+    stmt = non_empty[0]
+    if not isinstance(stmt, (exp.Select, exp.Union)):
+        raise ValueError(f"Only SELECT queries are allowed (got {type(stmt).__name__}).")
+
+    for node in stmt.walk():
+        if isinstance(node, BLOCKED_NODE_TYPES):
+            raise ValueError(f"Disallowed SQL operation: {type(node).__name__}.")
+        if isinstance(node, exp.Table):
+            tname = (node.name or "").lower()
+            sname = (node.db or "").lower()
+            if tname in BLOCKED_TABLES or tname.startswith("eval_") or sname.startswith("eval_"):
+                raise ValueError(f"Access to table '{node.sql()}' is not permitted.")
+
+    return cleaned.rstrip(";").strip()
+
+
+def run_readonly_sql(
+    query: str,
+    *,
+    max_rows: int = DEFAULT_MAX_ROWS,
+    timeout_ms: int = DEFAULT_TIMEOUT_MS,
+) -> dict[str, Any]:
+    """Execute a validated single SELECT against appdb using the SELECT-only role."""
+    try:
+        safe_sql = validate_readonly_sql(query)
+    except Exception as exc:
+        return {"error": f"Rejected SQL query: {exc}"}
+
+    row_limit = max(1, min(int(max_rows), DEFAULT_MAX_ROWS))
+    timeout_val = max(500, min(int(timeout_ms), DEFAULT_TIMEOUT_MS))
+
+    try:
+        with psycopg.connect(get_appdb_ro_url(), connect_timeout=5) as conn:
+            with conn.transaction():
+                with conn.cursor() as cur:
+                    cur.execute("SET TRANSACTION READ ONLY")
+                    cur.execute(f"SET LOCAL statement_timeout = {timeout_val}")
+                    cur.execute(safe_sql)
+                    if cur.description is None:
+                        return {"columns": [], "rows": [], "row_count": 0, "truncated": False}
+                    columns = [desc.name for desc in cur.description]
+                    fetched = cur.fetchmany(row_limit + 1)
+                    truncated = len(fetched) > row_limit
+                    rows = [
+                        [_json_safe(v) for v in row]
+                        for row in fetched[:row_limit]
+                    ]
+    except Exception as exc:
+        return {"error": f"SQL execution failed: {exc}"}
+
+    return {
+        "query": safe_sql,
+        "columns": columns,
+        "rows": rows,
+        "row_count": len(rows),
+        "truncated": truncated,
+    }
 
 
 def _read_csv_columns(path: Path) -> list[str] | None:

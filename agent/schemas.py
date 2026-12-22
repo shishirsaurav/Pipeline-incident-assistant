@@ -38,6 +38,10 @@ class Report(BaseModel):
     confidence: ConfidenceLevel = Field(
         description="Confidence in the diagnosis: high, medium, or low."
     )
+    sources: list[str] = Field(
+        default_factory=list,
+        description="Runbook filenames or reference sources cited (e.g. 'schema_change.md').",
+    )
 
     @classmethod
     def unknown(cls, reason: str) -> "Report":

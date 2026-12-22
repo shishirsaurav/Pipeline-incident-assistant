@@ -1,4 +1,4 @@
-"""Airflow inspection tools (Phase 3: get_logs with secret masking and retries)."""
+"""Airflow inspection tools (get_logs and get_run_history with secret masking and retries)."""
 
 from __future__ import annotations
 
@@ -169,3 +169,56 @@ def get_logs(
         "source": "airflow_api",
         "logs": _tail_lines(mask_secrets(api_result["raw_log"]), max_lines),
     }
+
+
+def get_run_history(dag_id: str, limit: int = 10) -> dict[str, Any]:
+    """Return recent DAG runs and task states from the Airflow 3 REST API."""
+    limit = max(1, min(int(limit), 20))
+    base = _airflow_base_url()
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            token = _get_airflow_token(client)
+            headers = {"Authorization": f"Bearer {token}"}
+
+            def _list_runs():
+                resp = client.get(
+                    f"{base}/api/v2/dags/{dag_id}/dagRuns",
+                    headers=headers,
+                    params={"limit": limit, "order_by": "-start_date"},
+                )
+                resp.raise_for_status()
+                return resp.json().get("dag_runs", [])
+
+            raw_runs = _with_retries(_list_runs)
+            runs: list[dict[str, Any]] = []
+            for run in raw_runs:
+                run_id = run.get("dag_run_id") or run.get("run_id")
+
+                def _list_tis(rid=run_id):
+                    resp = client.get(
+                        f"{base}/api/v2/dags/{dag_id}/dagRuns/{rid}/taskInstances",
+                        headers=headers,
+                    )
+                    resp.raise_for_status()
+                    return resp.json().get("task_instances", [])
+
+                try:
+                    tis = _with_retries(_list_tis)
+                    task_states = {ti["task_id"]: ti.get("state") for ti in tis}
+                except Exception:
+                    task_states = {}
+
+                runs.append(
+                    {
+                        "run_id": run_id,
+                        "state": run.get("state"),
+                        "start_date": run.get("start_date"),
+                        "end_date": run.get("end_date"),
+                        "task_states": task_states,
+                    }
+                )
+    except Exception as exc:
+        return {"error": f"Failed to fetch run history for {dag_id}: {exc}", "runs": []}
+
+    return {"dag_id": dag_id, "run_count": len(runs), "runs": runs}
+
