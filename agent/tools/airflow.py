@@ -125,10 +125,47 @@ def _fetch_logs_from_api(
                 params={"full_content": "false"},
             )
             resp.raise_for_status()
-            return resp.text
+            return _format_airflow_log_response(resp)
 
         raw_log = _with_retries(_get_log)
         return {"task_id": task_id, "try_number": try_number, "raw_log": raw_log}
+
+
+def _format_airflow_log_response(resp: httpx.Response) -> str:
+    """Convert Airflow 3 JSON log events into clean newline-delimited log lines."""
+    content_type = resp.headers.get("content-type", "")
+    if "application/json" not in content_type:
+        return resp.text
+    try:
+        payload = resp.json()
+    except Exception:
+        return resp.text
+
+    content = payload.get("content") if isinstance(payload, dict) else None
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return resp.text
+
+    lines: list[str] = []
+    for entry in content:
+        if isinstance(entry, str):
+            lines.append(entry)
+            continue
+        if not isinstance(entry, dict):
+            continue
+        event = str(entry.get("event", ""))
+        if event.startswith(("::group::", "::endgroup::")):
+            continue
+        ts = entry.get("timestamp", "")
+        level = str(entry.get("level", "")).upper()
+        error_detail = entry.get("error_detail")
+        prefix = " ".join(p for p in (f"[{ts}]" if ts else "", level) if p)
+        line = f"{prefix} - {event}" if prefix else event
+        lines.append(line)
+        if error_detail:
+            lines.append(str(error_detail))
+    return "\n".join(lines)
 
 
 def get_logs(

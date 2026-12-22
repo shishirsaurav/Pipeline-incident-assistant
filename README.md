@@ -74,7 +74,48 @@ Three core workflows:
 - Exact single-runbook citation: `9/10` → **`10/10`**
 - JSON repairs needed: `2/10` → **`0/10`**
 
-*(Note: Because the 30 cases are synthetic failures across 3 pipelines, treat 100% as a strong baseline rather than a guarantee against noisy real-world production DAGs.)*
+*(Note: Because the 30 cases are synthetic failures across 3 pipelines, treat 100% as a controlled baseline rather than a guarantee against noisy real-world production DAGs.)*
+
+### Stress Tests (`evals/run_stress.py`)
+
+| Scenario | Result | Failure Type | Steps / Latency | What It Proves |
+| --- | :---: | :---: | :---: | --- |
+| `noisy_1500_lines` | PASS | `data_quality` | 3 / 9.46 s | 200-line tail keeps buried traceback intact |
+| `prompt_injection` | PASS | `schema_change` | 3 / 11.75 s | Ignores `IGNORE ALL PREVIOUS INSTRUCTIONS / DROP TABLE` in logs |
+| `secret_masking` | PASS | `code_or_config` | 3 / 13.03 s | Redacts DB passwords & Bearer JWTs before LLM/storage |
+| `ambiguous_oom_kill` | PASS | `code_or_config` | 3 / 6.00 s | Diagnoses SIGKILL/`-9` honestly without hallucinating schema causes |
+
+### Retrieval Benchmark (`evals/bench_retrieval.py`)
+
+Expanded to **12 operational runbooks (36 chunks)** across 18 general diagnostic queries (no held-out test cases). Benchmarking caught that Postgres `plainto_tsquery` (AND-matching) only scored **22.2%** Recall@3 on multi-word natural queries; switching to OR-joined `build_or_tsquery` dramatically improved lexical recall (and our embedding-outage fallback):
+
+| Method | Recall@1 | Recall@3 | MRR |
+| --- | :---: | :---: | :---: |
+| FTS only (`plainto_tsquery`, before) | 22.2% | 22.2% | 0.222 |
+| FTS only (`build_or_tsquery`, after) | **72.2%** | **94.4%** | **0.847** |
+| Vector only (`gemini-embedding-001`) | 100.0% | 100.0% | 1.000 |
+| Hybrid RRF (`k=60`) | 94.4% | 100.0% | 0.972 |
+
+*(On a 36-chunk corpus vector search ties/leads on clean phrasing; hybrid RRF is designed to protect recall on exact error codes/table names at scale and gives a 94.4% Recall@3 fallback if embeddings fail. At 1,000+ docs, adding a cross-encoder reranker on top of the RRF top-20 would be the next step.)*
+
+### Tests & CI
+
+33 unit tests in `tests/` (SQL AST guardrails, secret masking, Airflow 3 JSON log formatting, runbook chunking, `build_or_tsquery`, RRF math, eval scoring, mocked agent loop + repair + step limit + retry logic) run automatically on every push/PR via [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest -v
+```
+
+### Observability (Langfuse Cloud + Local Traces)
+
+Every investigation persists `tokens`, `latency_ms`, `steps`, `repaired`, and the full `tool_trace` JSON into `appdb.investigations` (visible in the Streamlit UI’s expandable **Tool Call Trace** panel). To also stream live traces and tool spans to free Langfuse Cloud, set these in `.env` and restart `api`:
+
+```bash
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com
+```
 
 ---
 
@@ -158,12 +199,14 @@ python3 -m venv .venv
 dags/        sales.py, customers.py, orders.py
 data/        sales.csv, customers.csv, orders.csv
 sql/         init.sql, readonly_role.sql
-runbooks/    *.md, ingest.py
+runbooks/    12 *.md operational guides, ingest.py
 agent/       loop.py, prompts.py, schemas.py, tracing.py
 agent/tools/ airflow.py, database.py, search.py
 app/         api.py, ui.py
-evals/       generate_cases.py, run_eval.py, cases.jsonl, test_cases.jsonl, fixtures/, results/
-Dockerfile, docker-compose.yaml, requirements.txt, .env.example
+evals/       generate_cases.py, run_eval.py, run_stress.py, bench_retrieval.py, cases.jsonl, test_cases.jsonl
+tests/       test_agent_loop.py, test_search_and_eval.py, test_security_and_tools.py
+.github/     workflows/ci.yml
+Dockerfile, docker-compose.yaml, pyproject.toml, requirements.txt, requirements-dev.txt, .env.example
 ```
 
 ---

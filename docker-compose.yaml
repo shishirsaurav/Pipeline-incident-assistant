@@ -123,6 +123,7 @@ services:
       APPDB_RO_URL: postgresql://agent_ro:agent_ro@appdb:5432/sales
       AIRFLOW_API_URL: http://airflow-apiserver:8080
     volumes:
+      - ./data:/app/data:ro
       - ./evals/cases.jsonl:/app/evals/cases.jsonl:ro
       - ./evals/fixtures:/app/evals/fixtures:ro
     ports:

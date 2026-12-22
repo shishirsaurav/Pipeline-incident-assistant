@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 import psycopg
@@ -14,6 +15,13 @@ EMBEDDING_DIM = 1536
 RRF_K = 60
 CANDIDATE_LIMIT = 15
 DEFAULT_TOP_K = 5
+
+
+def build_or_tsquery(query: str) -> str:
+    """Build a safe OR-joined Postgres tsquery string so multi-word queries don't require every term."""
+    tokens = re.findall(r"[A-Za-z0-9_]+", query.lower())
+    unique = list(dict.fromkeys(t for t in tokens if len(t) >= 2))[:20]
+    return " | ".join(unique)
 
 
 def _get_appdb_url() -> str:
@@ -104,17 +112,19 @@ def search_runbooks(query: str, *, top_k: int = DEFAULT_TOP_K) -> dict[str, Any]
                     )
                     vector_rows = list(cur.fetchall())
 
-                cur.execute(
-                    """
-                    SELECT id, source, content
-                    FROM runbook_chunks, plainto_tsquery('english', %s) AS q
-                    WHERE tsv @@ q
-                    ORDER BY ts_rank_cd(tsv, q) DESC
-                    LIMIT %s
-                    """,
-                    (query, CANDIDATE_LIMIT),
-                )
-                fts_rows = list(cur.fetchall())
+                ts_query = build_or_tsquery(query)
+                if ts_query:
+                    cur.execute(
+                        """
+                        SELECT id, source, content
+                        FROM runbook_chunks, to_tsquery('english', %s) AS q
+                        WHERE tsv @@ q
+                        ORDER BY ts_rank_cd(tsv, q) DESC
+                        LIMIT %s
+                        """,
+                        (ts_query, CANDIDATE_LIMIT),
+                    )
+                    fts_rows = list(cur.fetchall())
     except Exception as exc:
         return {"error": f"Runbook search failed: {exc}", "results": []}
 
