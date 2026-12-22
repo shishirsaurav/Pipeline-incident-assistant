@@ -1,0 +1,328 @@
+{
+  "label": "final_test",
+  "split": "test",
+  "summary": {
+    "total_cases": 10,
+    "error_count": 0,
+    "type_accuracy": 1.0,
+    "runbook_retrieved_rate": 1.0,
+    "runbook_cited_rate": 1.0,
+    "evidence_backed_rate": 1.0,
+    "evidence_all_kw_rate": 1.0,
+    "avg_kw_recall": 1.0,
+    "avg_steps": 3,
+    "avg_tokens": 7224,
+    "total_tokens": 72245,
+    "avg_latency_ms": 7480,
+    "p95_latency_ms": 17936,
+    "repair_rate": 0.0,
+    "by_type": {
+      "code_or_config": {
+        "count": 2,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 7069,
+        "avg_latency_ms": 12611
+      },
+      "data_quality": {
+        "count": 2,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 7318,
+        "avg_latency_ms": 7022
+      },
+      "duplicates": {
+        "count": 2,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6764,
+        "avg_latency_ms": 7282
+      },
+      "missing_input": {
+        "count": 2,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 8223,
+        "avg_latency_ms": 5125
+      },
+      "schema_change": {
+        "count": 2,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6749,
+        "avg_latency_ms": 5357
+      }
+    },
+    "wall_time_s": 119.9
+  },
+  "cases": [
+    {
+      "case_id": "sc_05",
+      "dag_id": "customers_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "signup_date",
+        "created_at",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6652,
+      "latency_ms": 5689,
+      "repaired": false,
+      "root_cause": "Schema change: the required column 'signup_date' was renamed/replaced by 'created_at' in the incoming 'customers.csv' source file."
+    },
+    {
+      "case_id": "sc_06",
+      "dag_id": "orders_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "total_amount",
+        "status",
+        "order_total",
+        "order_status"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6846,
+      "latency_ms": 5025,
+      "repaired": false,
+      "root_cause": "Schema change: columns 'status' and 'total_amount' were renamed to 'order_status' and 'order_total' in orders.csv."
+    },
+    {
+      "case_id": "dq_05",
+      "dag_id": "sales_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "date",
+        "not-a-date"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7321,
+      "latency_ms": 4510,
+      "repaired": false,
+      "root_cause": "Malformed date value ('not-a-date') in the order_date column causing a PostgreSQL InvalidDatetimeFormat error during type casting."
+    },
+    {
+      "case_id": "dq_06",
+      "dag_id": "orders_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "integer",
+        "2.5"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7315,
+      "latency_ms": 9535,
+      "repaired": false,
+      "root_cause": "Data quality issue: invalid input syntax for type integer ('2.5' encountered in item_count column)."
+    },
+    {
+      "case_id": "dup_05",
+      "dag_id": "customers_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "20 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6642,
+      "latency_ms": 10333,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys present in the input file (20 duplicate ids found)."
+    },
+    {
+      "case_id": "dup_06",
+      "dag_id": "orders_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "4 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6885,
+      "latency_ms": 4232,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys detected in input file orders.csv"
+    },
+    {
+      "case_id": "mi_05",
+      "dag_id": "orders_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "FileNotFoundError",
+        "No such file"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7157,
+      "latency_ms": 5945,
+      "repaired": false,
+      "root_cause": "Missing input file orders.csv"
+    },
+    {
+      "case_id": "mi_06",
+      "dag_id": "customers_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "EmptyDataError",
+        "No columns to parse"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 9289,
+      "latency_ms": 4305,
+      "repaired": false,
+      "root_cause": "Empty input file (0 bytes) causing pandas to raise EmptyDataError"
+    },
+    {
+      "case_id": "cc_05",
+      "dag_id": "orders_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "appdb-wrong",
+        "OperationalError"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6616,
+      "latency_ms": 7286,
+      "repaired": false,
+      "root_cause": "Incorrect database hostname 'appdb-wrong' configured in the connection URI for 'appdb', causing a DNS resolution failure."
+    },
+    {
+      "case_id": "cc_06",
+      "dag_id": "customers_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "regions",
+        "does not exist"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7522,
+      "latency_ms": 17936,
+      "repaired": false,
+      "root_cause": "Typo in the summary SQL statement referencing non-existent column 'regions' instead of 'region'."
+    }
+  ]
+}

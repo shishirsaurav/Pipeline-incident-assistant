@@ -1,0 +1,11 @@
+.env
+.venv
+.git
+logs
+config
+plugins
+__pycache__
+*.pyc
+evals/test_cases.jsonl
+evals/results
+*.docx

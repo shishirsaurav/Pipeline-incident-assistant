@@ -1,0 +1,573 @@
+{
+  "label": "baseline",
+  "split": "dev",
+  "summary": {
+    "total_cases": 20,
+    "type_accuracy": 0.5,
+    "runbook_retrieved_rate": 0.5,
+    "runbook_cited_rate": 0.5,
+    "evidence_backed_rate": 0.5,
+    "evidence_all_kw_rate": 0.5,
+    "avg_kw_recall": 0.5417,
+    "avg_steps": 2.3,
+    "avg_tokens": 6090,
+    "total_tokens": 121803,
+    "avg_latency_ms": 5297,
+    "p95_latency_ms": 13718,
+    "repair_rate": 0.1,
+    "by_type": {
+      "code_or_config": {
+        "count": 4,
+        "type_accuracy": 0.5,
+        "runbook_cited": 0.5,
+        "evidence_backed": 0.5,
+        "avg_tokens": 5118,
+        "avg_latency_ms": 4146
+      },
+      "data_quality": {
+        "count": 4,
+        "type_accuracy": 0.75,
+        "runbook_cited": 0.75,
+        "evidence_backed": 0.75,
+        "avg_tokens": 10984,
+        "avg_latency_ms": 8734
+      },
+      "duplicates": {
+        "count": 4,
+        "type_accuracy": 0.0,
+        "runbook_cited": 0.0,
+        "evidence_backed": 0.0,
+        "avg_tokens": 0,
+        "avg_latency_ms": 0
+      },
+      "missing_input": {
+        "count": 4,
+        "type_accuracy": 0.5,
+        "runbook_cited": 0.5,
+        "evidence_backed": 0.5,
+        "avg_tokens": 4927,
+        "avg_latency_ms": 5579
+      },
+      "schema_change": {
+        "count": 4,
+        "type_accuracy": 0.75,
+        "runbook_cited": 0.75,
+        "evidence_backed": 0.75,
+        "avg_tokens": 9422,
+        "avg_latency_ms": 8024
+      }
+    },
+    "wall_time_s": 162.4
+  },
+  "cases": [
+    {
+      "case_id": "sc_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "amount",
+        "total_amount",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 5,
+      "tokens": 12395,
+      "latency_ms": 15148,
+      "repaired": false,
+      "root_cause": "Schema change: the column 'amount' in sales.csv was renamed to 'total_amount'."
+    },
+    {
+      "case_id": "sc_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "email",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 5,
+      "tokens": 12653,
+      "latency_ms": 8679,
+      "repaired": false,
+      "root_cause": "Schema change: the required 'email' column is missing from customers.csv."
+    },
+    {
+      "case_id": "sc_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "item_count",
+        "qty",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 5,
+      "tokens": 12640,
+      "latency_ms": 8268,
+      "repaired": false,
+      "root_cause": "Schema change: required column 'item_count' was renamed or replaced by 'qty' in orders.csv."
+    },
+    {
+      "case_id": "sc_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "order_date",
+        "customer_id",
+        "txn_date",
+        "cust_id"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 10.689694336s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '10s'}]}}"
+    },
+    {
+      "case_id": "dq_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [
+        "5"
+      ],
+      "missing_keywords": [
+        "null amounts",
+        "amount"
+      ],
+      "kw_recall": 0.3333,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 7.271303067s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '7s'}]}}"
+    },
+    {
+      "case_id": "dq_02",
+      "dag_id": "sales_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "numeric",
+        "$4,744.54"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 5,
+      "tokens": 13230,
+      "latency_ms": 10266,
+      "repaired": false,
+      "root_cause": "Invalid text representation when casting the amount column containing currency symbols and commas ($4,744.54) to numeric."
+    },
+    {
+      "case_id": "dq_03",
+      "dag_id": "customers_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "3 null emails",
+        "2 null regions"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 6,
+      "tokens": 15150,
+      "latency_ms": 10954,
+      "repaired": false,
+      "root_cause": "Upstream data quality issue containing null values in required fields (3 null emails and 2 null regions)."
+    },
+    {
+      "case_id": "dq_04",
+      "dag_id": "orders_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md",
+        "duplicates.md",
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "invalid statuses",
+        "status"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 6,
+      "tokens": 15555,
+      "latency_ms": 13718,
+      "repaired": false,
+      "root_cause": "Data quality check failed due to invalid status values in orders.csv (3 invalid statuses)."
+    },
+    {
+      "case_id": "dup_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "3 duplicate ids",
+        "duplicate"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 28.268771418s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '28s'}]}}"
+    },
+    {
+      "case_id": "dup_02",
+      "dag_id": "sales_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "1 duplicate ids",
+        "duplicate"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 22.32759336s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}"
+    },
+    {
+      "case_id": "dup_03",
+      "dag_id": "customers_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "2 duplicate ids",
+        "duplicate"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 18.920374875s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '18s'}]}}"
+    },
+    {
+      "case_id": "dup_04",
+      "dag_id": "orders_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "4 duplicate ids",
+        "duplicate"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 15.542320326s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '15s'}]}}"
+    },
+    {
+      "case_id": "mi_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "FileNotFoundError",
+        "No such file"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 12.152799554s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '12s'}]}}"
+    },
+    {
+      "case_id": "mi_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "FileNotFoundError",
+        "No such file"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 8.767368188s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '8s'}]}}"
+    },
+    {
+      "case_id": "mi_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "EmptyDataError",
+        "No columns to parse"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 4,
+      "tokens": 10239,
+      "latency_ms": 10416,
+      "repaired": false,
+      "root_cause": "The input CSV file (orders.csv) is empty (0 bytes), causing Pandas to raise EmptyDataError."
+    },
+    {
+      "case_id": "mi_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "PermissionError",
+        "Permission denied"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 9468,
+      "latency_ms": 11899,
+      "repaired": true,
+      "root_cause": "PermissionError: [Errno 13] Permission denied when attempting to read input file /tmp/evals_out/fixtures/mi_04/sales.csv"
+    },
+    {
+      "case_id": "cc_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "appdb_prod",
+        "AirflowNotFoundException"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 4,
+      "tokens": 14121,
+      "latency_ms": 5999,
+      "repaired": true,
+      "root_cause": "The task attempted to use an Airflow connection ID 'appdb_prod' that is not defined in the Airflow environment or connection store."
+    },
+    {
+      "case_id": "cc_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "password authentication failed",
+        "OperationalError"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6352,
+      "latency_ms": 10587,
+      "repaired": false,
+      "root_cause": "Database password authentication failed for user \"app\" due to invalid credentials or connection configuration."
+    },
+    {
+      "case_id": "cc_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [
+        "form"
+      ],
+      "missing_keywords": [
+        "syntax error"
+      ],
+      "kw_recall": 0.5,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 18.611333707s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '18s'}]}}"
+    },
+    {
+      "case_id": "cc_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "unknown",
+      "type_correct": false,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [],
+      "runbook_retrieved": false,
+      "runbook_cited": false,
+      "matched_keywords": [],
+      "missing_keywords": [
+        "raw_sale",
+        "does not exist"
+      ],
+      "kw_recall": 0.0,
+      "evidence_backed": false,
+      "evidence_all_kw": false,
+      "steps": 0,
+      "tokens": 0,
+      "latency_ms": 0,
+      "repaired": false,
+      "root_cause": "Eval error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 15.215309005s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '15s'}]}}"
+    }
+  ]
+}

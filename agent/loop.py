@@ -20,6 +20,7 @@ from agent.schemas import InvestigationResult, Report, ToolCallTrace
 from agent.tools.airflow import get_logs, get_run_history
 from agent.tools.database import get_schema, run_readonly_sql
 from agent.tools.search import search_runbooks
+from agent.tracing import InvestigationTracer
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_MAX_STEPS = 8
@@ -122,6 +123,27 @@ def _strip_code_fences(text: str) -> str:
     return match.group(1).strip() if match else cleaned
 
 
+def _parse_retry_delay(exc: BaseException) -> float | None:
+    msg = str(exc)
+    match = re.search(r"retry(?: in|Delay['\"]?\s*[:=]\s*['\"]?)\s*(\d+(?:\.\d+)?)s", msg, flags=re.IGNORECASE)
+    if match:
+        return min(float(match.group(1)) + 1.0, 90.0)
+    return None
+
+
+def _is_rate_limit(exc: BaseException) -> bool:
+    code = getattr(exc, "code", None)
+    if code == 429:
+        return True
+    msg = str(exc)
+    return "429" in msg or "RESOURCE_EXHAUSTED" in msg
+
+
+def _is_permanent_client_error(exc: BaseException) -> bool:
+    code = getattr(exc, "code", None)
+    return isinstance(code, int) and 400 <= code < 500 and code != 429
+
+
 def _call_llm_with_retry(
     client: genai.Client,
     model: str,
@@ -132,7 +154,8 @@ def _call_llm_with_retry(
     base_delay: float = 1.0,
 ):
     last_exc: BaseException | None = None
-    for attempt in range(retries):
+    max_attempts = max(retries, 4)
+    for attempt in range(max_attempts):
         try:
             return client.models.generate_content(
                 model=model,
@@ -141,8 +164,17 @@ def _call_llm_with_retry(
             )
         except Exception as exc:
             last_exc = exc
-            if attempt < retries - 1:
-                time.sleep(base_delay * (2**attempt))
+            if _is_permanent_client_error(exc):
+                raise
+            if _is_rate_limit(exc):
+                if attempt >= max_attempts - 1:
+                    raise
+                delay = _parse_retry_delay(exc) or (15.0 * (2**attempt))
+                time.sleep(min(delay, 90.0))
+                continue
+            if attempt >= retries - 1:
+                raise
+            time.sleep(base_delay * (2**attempt))
     assert last_exc is not None
     raise last_exc
 
@@ -242,6 +274,7 @@ def investigate(
     total_tokens = 0
     trace: list[ToolCallTrace] = []
     repaired = False
+    tracer = InvestigationTracer(dag_id=dag_id, run_id=run_id, model=model_name)
 
     for step in range(1, max_steps + 1):
         response = _call_llm_with_retry(client, model_name, contents, config)
@@ -263,6 +296,7 @@ def investigate(
                         result = {"error": f"Tool {call.name} failed: {exc}"}
 
                 preview = json.dumps(result)[:240]
+                tracer.log_tool(call.name, args, preview)
                 trace.append(
                     ToolCallTrace(step=step, tool=call.name, args=args, result_preview=preview)
                 )
@@ -296,6 +330,7 @@ def investigate(
                 report = Report.unknown(f"invalid report after repair attempt: {repair_exc.errors()[0]['msg']}")
 
         latency_ms = int((time.perf_counter() - started) * 1000)
+        tracer.finish(report.model_dump(), tokens=total_tokens, latency_ms=latency_ms, steps=step)
         return InvestigationResult(
             dag_id=dag_id,
             run_id=run_id,
@@ -308,10 +343,12 @@ def investigate(
         )
 
     latency_ms = int((time.perf_counter() - started) * 1000)
+    fallback_report = Report.unknown(f"step limit reached ({max_steps})")
+    tracer.finish(fallback_report.model_dump(), tokens=total_tokens, latency_ms=latency_ms, steps=max_steps)
     return InvestigationResult(
         dag_id=dag_id,
         run_id=run_id,
-        report=Report.unknown(f"step limit reached ({max_steps})"),
+        report=fallback_report,
         steps=max_steps,
         tokens=total_tokens,
         latency_ms=latency_ms,

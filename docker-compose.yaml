@@ -104,11 +104,45 @@ services:
       - "5433:5432"
     volumes:
       - appdb-volume:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./sql/readonly_role.sql:/docker-entrypoint-initdb.d/02_readonly_role.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "app", "-d", "sales"]
       interval: 10s
       retries: 5
       start_period: 5s
+    restart: always
+
+  api:
+    build: .
+    command: uvicorn app.api:app --host 0.0.0.0 --port 8000
+    env_file:
+      - ${ENV_FILE_PATH:-.env}
+    environment:
+      APPDB_URL: postgresql://app:app@appdb:5432/sales
+      APPDB_RO_URL: postgresql://agent_ro:agent_ro@appdb:5432/sales
+      AIRFLOW_API_URL: http://airflow-apiserver:8080
+    volumes:
+      - ./evals/cases.jsonl:/app/evals/cases.jsonl:ro
+      - ./evals/fixtures:/app/evals/fixtures:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      appdb:
+        condition: service_healthy
+      airflow-apiserver:
+        condition: service_healthy
+    restart: always
+
+  ui:
+    build: .
+    command: streamlit run app/ui.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
     restart: always
 
   postgres:

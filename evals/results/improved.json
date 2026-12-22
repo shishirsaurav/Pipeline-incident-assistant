@@ -1,0 +1,590 @@
+{
+  "label": "improved",
+  "split": "dev",
+  "summary": {
+    "total_cases": 20,
+    "error_count": 0,
+    "type_accuracy": 1.0,
+    "runbook_retrieved_rate": 1.0,
+    "runbook_cited_rate": 1.0,
+    "evidence_backed_rate": 1.0,
+    "evidence_all_kw_rate": 1.0,
+    "avg_kw_recall": 1.0,
+    "avg_steps": 2.75,
+    "avg_tokens": 6392,
+    "total_tokens": 127841,
+    "avg_latency_ms": 7062,
+    "p95_latency_ms": 12683,
+    "repair_rate": 0.0,
+    "by_type": {
+      "code_or_config": {
+        "count": 4,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6593,
+        "avg_latency_ms": 7680
+      },
+      "data_quality": {
+        "count": 4,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6709,
+        "avg_latency_ms": 7692
+      },
+      "duplicates": {
+        "count": 4,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6097,
+        "avg_latency_ms": 10021
+      },
+      "missing_input": {
+        "count": 4,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6120,
+        "avg_latency_ms": 4808
+      },
+      "schema_change": {
+        "count": 4,
+        "type_accuracy": 1.0,
+        "runbook_cited": 1.0,
+        "evidence_backed": 1.0,
+        "avg_tokens": 6441,
+        "avg_latency_ms": 5108
+      }
+    },
+    "wall_time_s": 217.4
+  },
+  "cases": [
+    {
+      "case_id": "sc_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "amount",
+        "total_amount",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 4,
+      "tokens": 9358,
+      "latency_ms": 5217,
+      "repaired": false,
+      "root_cause": "Schema change: column 'amount' was renamed to 'total_amount' in sales.csv"
+    },
+    {
+      "case_id": "sc_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "email",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 4721,
+      "latency_ms": 7767,
+      "repaired": false,
+      "root_cause": "The required column 'email' is missing from customers.csv."
+    },
+    {
+      "case_id": "sc_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "item_count",
+        "qty",
+        "Missing columns"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 4855,
+      "latency_ms": 2649,
+      "repaired": false,
+      "root_cause": "Schema drift / renamed column: expected column 'item_count' was replaced with 'qty' in orders.csv."
+    },
+    {
+      "case_id": "sc_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "schema_change",
+      "predicted_type": "schema_change",
+      "type_correct": true,
+      "expected_runbook": "schema_change.md",
+      "cited_sources": [
+        "schema_change.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "order_date",
+        "customer_id",
+        "txn_date",
+        "cust_id"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6829,
+      "latency_ms": 4798,
+      "repaired": false,
+      "root_cause": "Schema change: columns order_date and customer_id in sales.csv were renamed to txn_date and cust_id"
+    },
+    {
+      "case_id": "dq_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "5",
+        "null amounts",
+        "amount"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6588,
+      "latency_ms": 7968,
+      "repaired": false,
+      "root_cause": "Data quality check failure due to null amounts in the input dataset."
+    },
+    {
+      "case_id": "dq_02",
+      "dag_id": "sales_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "numeric",
+        "$4,744.54"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7081,
+      "latency_ms": 6130,
+      "repaired": false,
+      "root_cause": "Invalid text representation when casting amount column containing currency symbols and commas ($4,744.54) to numeric."
+    },
+    {
+      "case_id": "dq_03",
+      "dag_id": "customers_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "3 null emails",
+        "2 null regions"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6568,
+      "latency_ms": 12892,
+      "repaired": false,
+      "root_cause": "Data quality check failed due to null values in required fields (3 null emails and 2 null regions)."
+    },
+    {
+      "case_id": "dq_04",
+      "dag_id": "orders_pipeline",
+      "expected_type": "data_quality",
+      "predicted_type": "data_quality",
+      "type_correct": true,
+      "expected_runbook": "data_quality.md",
+      "cited_sources": [
+        "data_quality.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "invalid statuses",
+        "status"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6600,
+      "latency_ms": 3776,
+      "repaired": false,
+      "root_cause": "Data quality validation failure caused by 3 invalid status values in the incoming source file."
+    },
+    {
+      "case_id": "dup_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "3 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6591,
+      "latency_ms": 12654,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys found in the input data during quality checks."
+    },
+    {
+      "case_id": "dup_02",
+      "dag_id": "sales_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "1 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6711,
+      "latency_ms": 5239,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys found in the input data."
+    },
+    {
+      "case_id": "dup_03",
+      "dag_id": "customers_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "2 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6505,
+      "latency_ms": 12683,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys found in customer dataset"
+    },
+    {
+      "case_id": "dup_04",
+      "dag_id": "orders_pipeline",
+      "expected_type": "duplicates",
+      "predicted_type": "duplicates",
+      "type_correct": true,
+      "expected_runbook": "duplicates.md",
+      "cited_sources": [
+        "duplicates.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "4 duplicate ids",
+        "duplicate"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 4582,
+      "latency_ms": 9508,
+      "repaired": false,
+      "root_cause": "Duplicate primary keys detected in input file (4 duplicate IDs found in orders.csv)"
+    },
+    {
+      "case_id": "mi_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "FileNotFoundError",
+        "No such file"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 5059,
+      "latency_ms": 4902,
+      "repaired": false,
+      "root_cause": "Missing input file sales.csv at /tmp/evals_out/fixtures/mi_01/sales.csv"
+    },
+    {
+      "case_id": "mi_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "FileNotFoundError",
+        "No such file"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7373,
+      "latency_ms": 6658,
+      "repaired": false,
+      "root_cause": "Missing input file: /tmp/evals_out/fixtures/mi_02/customers.csv"
+    },
+    {
+      "case_id": "mi_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "EmptyDataError",
+        "No columns to parse"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7284,
+      "latency_ms": 4268,
+      "repaired": false,
+      "root_cause": "The input CSV file (orders.csv) is empty (0 bytes), causing pandas to raise an EmptyDataError."
+    },
+    {
+      "case_id": "mi_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "missing_input",
+      "predicted_type": "missing_input",
+      "type_correct": true,
+      "expected_runbook": "missing_input.md",
+      "cited_sources": [
+        "missing_input.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "PermissionError",
+        "Permission denied"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 4764,
+      "latency_ms": 3406,
+      "repaired": false,
+      "root_cause": "Permission denied error (PermissionError: [Errno 13] Permission denied) when attempting to read the input file /tmp/evals_out/fixtures/mi_04/sales.csv."
+    },
+    {
+      "case_id": "cc_01",
+      "dag_id": "sales_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "appdb_prod",
+        "AirflowNotFoundException"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 2,
+      "tokens": 5048,
+      "latency_ms": 9260,
+      "repaired": false,
+      "root_cause": "Missing Airflow connection ID `appdb_prod`."
+    },
+    {
+      "case_id": "cc_02",
+      "dag_id": "customers_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "password authentication failed",
+        "OperationalError"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 6543,
+      "latency_ms": 8485,
+      "repaired": false,
+      "root_cause": "Database authentication failed for user 'app' due to incorrect password credentials."
+    },
+    {
+      "case_id": "cc_03",
+      "dag_id": "orders_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "syntax error",
+        "form"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7502,
+      "latency_ms": 3979,
+      "repaired": false,
+      "root_cause": "SQL syntax error due to a misspelled keyword ('form' instead of 'from') in the SQL query."
+    },
+    {
+      "case_id": "cc_04",
+      "dag_id": "sales_pipeline",
+      "expected_type": "code_or_config",
+      "predicted_type": "code_or_config",
+      "type_correct": true,
+      "expected_runbook": "code_or_config.md",
+      "cited_sources": [
+        "code_or_config.md"
+      ],
+      "runbook_retrieved": true,
+      "runbook_cited": true,
+      "matched_keywords": [
+        "raw_sale",
+        "does not exist"
+      ],
+      "missing_keywords": [],
+      "kw_recall": 1.0,
+      "evidence_backed": true,
+      "evidence_all_kw": true,
+      "steps": 3,
+      "tokens": 7279,
+      "latency_ms": 8996,
+      "repaired": false,
+      "root_cause": "Typo in SQL statement inside the DAG code referencing non-existent table relation \"eval_tmp.raw_sale\" instead of \"eval_tmp.raw_sales\"."
+    }
+  ]
+}
