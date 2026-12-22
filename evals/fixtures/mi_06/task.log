@@ -1,0 +1,24 @@
+[2026-12-22T21:12:11.083367Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: customers_pipeline.load eval__mi_06>
+[2026-12-22T21:12:11.083367Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:11.083367Z] INFO - Executing <Task(_PythonDecoratedOperator): load>
+[2026-12-22T21:12:11.083367Z] INFO - Reading input file /tmp/evals_out/fixtures/mi_06/customers.csv
+[2026-12-22T21:12:11.083367Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 107, in run_load_and_clean
+    df = pd.read_csv(csv_path, dtype=str)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1876, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 425, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2731, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 3016, in _make_engine
+    return mapping[engine](f, **self.options)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/c_parser_wrapper.py", line 107, in __init__
+    self._reader = parsers.TextReader(src, **kwds)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "pandas/_libs/parsers.pyx", line 735, in pandas._libs.parsers.TextReader.__cinit__
+pandas.errors.EmptyDataError: No columns to parse from file
+[2026-12-22T21:12:11.083367Z] INFO - Marking task as FAILED. dag_id=customers_pipeline, task_id=load, run_id=eval__mi_06

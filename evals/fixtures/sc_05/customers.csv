@@ -1,0 +1,21 @@
+customer_id,name,email,region,created_at
+C001,Aarav Mehta,aarav.mehta@example.com,North,2025-03-08
+C002,Maya Patel,maya.patel@example.com,South,2025-01-22
+C003,Liam OConnor,liam.oconnor@example.com,East,2025-05-30
+C004,Sofia Garcia,sofia.garcia@example.com,West,2025-05-15
+C005,Noah Kim,noah.kim@example.com,North,2025-05-04
+C006,Priya Nair,priya.nair@example.com,South,2025-03-22
+C007,Ethan Brooks,ethan.brooks@example.com,East,2025-03-03
+C008,Hana Sato,hana.sato@example.com,West,2025-10-16
+C009,Lucas Silva,lucas.silva@example.com,North,2025-02-23
+C010,Ananya Rao,ananya.rao@example.com,South,2025-08-14
+C011,Daniel Cohen,daniel.cohen@example.com,East,2025-01-26
+C012,Chloe Martin,chloe.martin@example.com,West,2025-01-25
+C013,Rohan Verma,rohan.verma@example.com,North,2025-02-26
+C014,Zoe Bennett,zoe.bennett@example.com,South,2025-05-01
+C015,Mateo Cruz,mateo.cruz@example.com,East,2025-05-09
+C016,Nisha Kapoor,nisha.kapoor@example.com,West,2025-09-25
+C017,Oliver Grant,oliver.grant@example.com,North,2025-01-23
+C018,Mei Chen,mei.chen@example.com,South,2025-10-24
+C019,Kabir Shah,kabir.shah@example.com,East,2025-04-21
+C020,Emma Walsh,emma.walsh@example.com,West,2025-10-16

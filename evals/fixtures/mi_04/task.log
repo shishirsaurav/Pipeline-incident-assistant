@@ -1,0 +1,10 @@
+[2026-12-22T21:12:11.076501Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: sales_pipeline.load eval__mi_04>
+[2026-12-22T21:12:11.076501Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:11.076501Z] INFO - Executing <Task(_PythonDecoratedOperator): load>
+[2026-12-22T21:12:11.076501Z] INFO - Reading input file /tmp/evals_out/fixtures/mi_04/sales.csv
+[2026-12-22T21:12:11.076501Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 106, in run_load_and_clean
+    raise PermissionError(13, "Permission denied", str(csv_path))
+PermissionError: [Errno 13] Permission denied: '/tmp/evals_out/fixtures/mi_04/sales.csv'
+[2026-12-22T21:12:11.076501Z] INFO - Marking task as FAILED. dag_id=sales_pipeline, task_id=load, run_id=eval__mi_04

@@ -1,0 +1,15 @@
+[2026-12-22T21:12:11.148434Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: orders_pipeline.load eval__cc_05>
+[2026-12-22T21:12:11.148434Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:11.148434Z] INFO - Executing <Task(_PythonDecoratedOperator): load>
+[2026-12-22T21:12:11.148434Z] INFO - Connecting to Postgres connection 'appdb' (postgresql://app:***@appdb-wrong:5432/sales)
+[2026-12-22T21:12:11.148434Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 233, in run_conn_uri_error
+    psycopg.connect(uri, connect_timeout=3)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/psycopg/connection.py", line 100, in connect
+    attempts = conninfo_attempts(params)
+  File "/home/airflow/.local/lib/python3.13/site-packages/psycopg/_conninfo_attempts.py", line 55, in conninfo_attempts
+    raise last_exc
+psycopg.OperationalError: failed to resolve host 'appdb-wrong': [Errno -2] Name or service not known
+[2026-12-22T21:12:11.148434Z] INFO - Marking task as FAILED. dag_id=orders_pipeline, task_id=load, run_id=eval__cc_05

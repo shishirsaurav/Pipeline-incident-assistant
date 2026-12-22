@@ -1,0 +1,27 @@
+[2026-12-22T21:12:11.182799Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: customers_pipeline.summarise eval__cc_06>
+[2026-12-22T21:12:11.182799Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:11.182799Z] INFO - Executing <Task(_PythonDecoratedOperator): summarise>
+[2026-12-22T21:12:11.182799Z] INFO - Reading input file /tmp/evals_out/fixtures/cc_06/customers.csv
+[2026-12-22T21:12:11.182799Z] INFO - Loaded 20 rows with columns ['customer_id', 'name', 'email', 'region', 'signup_date']
+[2026-12-22T21:12:11.182799Z] INFO - Inserted 20 rows into eval_tmp.raw_customers
+[2026-12-22T21:12:11.182799Z] INFO - Running quality checks and type casts on eval_tmp.raw_customers
+[2026-12-22T21:12:11.182799Z] INFO - Created eval_tmp.clean_customers
+[2026-12-22T21:12:11.182799Z] INFO - Building summary table from eval_tmp.clean_customers
+[2026-12-22T21:12:11.182799Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 195, in run_load_and_clean
+    hook.run(summarise_sql_override)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/airflow/providers/common/sql/hooks/sql.py", line 856, in run
+    self._run_command(cur, sql_statement, parameters)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/airflow/providers/common/sql/hooks/sql.py", line 907, in _run_command
+    cur.execute(sql_statement)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedColumn: column "regions" does not exist
+LINE 1: ...eate table eval_tmp.customers_by_region as select regions, c...
+                                                             ^
+HINT:  Perhaps you meant to reference the column "clean_customers.region".
+[2026-12-22T21:12:11.182799Z] INFO - Marking task as FAILED. dag_id=customers_pipeline, task_id=summarise, run_id=eval__cc_06

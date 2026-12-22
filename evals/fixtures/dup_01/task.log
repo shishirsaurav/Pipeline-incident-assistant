@@ -1,0 +1,13 @@
+[2026-12-22T21:12:10.924199Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: sales_pipeline.clean eval__dup_01>
+[2026-12-22T21:12:10.924199Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:10.924199Z] INFO - Executing <Task(_PythonDecoratedOperator): clean>
+[2026-12-22T21:12:10.924199Z] INFO - Reading input file /tmp/evals_out/fixtures/dup_01/sales.csv
+[2026-12-22T21:12:10.924199Z] INFO - Loaded 103 rows with columns ['order_id', 'order_date', 'customer_id', 'amount']
+[2026-12-22T21:12:10.924199Z] INFO - Inserted 103 rows into eval_tmp.raw_sales
+[2026-12-22T21:12:10.924199Z] INFO - Running quality checks and type casts on eval_tmp.raw_sales
+[2026-12-22T21:12:10.924199Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 155, in run_load_and_clean
+    raise ValueError(f"Quality check failed: {nulls} null amounts, {dupes} duplicate ids")
+ValueError: Quality check failed: 0 null amounts, 3 duplicate ids
+[2026-12-22T21:12:10.924199Z] INFO - Marking task as FAILED. dag_id=sales_pipeline, task_id=clean, run_id=eval__dup_01

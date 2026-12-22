@@ -1,0 +1,11 @@
+[2026-12-22T21:12:10.724660Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: orders_pipeline.load eval__sc_06>
+[2026-12-22T21:12:10.724660Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:10.724660Z] INFO - Executing <Task(_PythonDecoratedOperator): load>
+[2026-12-22T21:12:10.724660Z] INFO - Reading input file /tmp/evals_out/fixtures/sc_06/orders.csv
+[2026-12-22T21:12:10.724660Z] INFO - Loaded 100 rows with columns ['order_id', 'customer_id', 'order_date', 'order_status', 'item_count', 'order_total']
+[2026-12-22T21:12:10.724660Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 111, in run_load_and_clean
+    raise ValueError(f"Missing columns {missing}; found {list(df.columns)}")
+ValueError: Missing columns {'status', 'total_amount'}; found ['order_id', 'customer_id', 'order_date', 'order_status', 'item_count', 'order_total']
+[2026-12-22T21:12:10.724660Z] INFO - Marking task as FAILED. dag_id=orders_pipeline, task_id=load, run_id=eval__sc_06

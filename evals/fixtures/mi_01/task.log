@@ -1,0 +1,29 @@
+[2026-12-22T21:12:11.064389Z] INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: sales_pipeline.load eval__mi_01>
+[2026-12-22T21:12:11.064389Z] INFO - Starting attempt 1 of 1
+[2026-12-22T21:12:11.064389Z] INFO - Executing <Task(_PythonDecoratedOperator): load>
+[2026-12-22T21:12:11.064389Z] INFO - Reading input file /tmp/evals_out/fixtures/mi_01/sales.csv
+[2026-12-22T21:12:11.064389Z] ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/tmp/generate_cases.py", line 107, in run_load_and_clean
+    df = pd.read_csv(csv_path, dtype=str)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1876, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 425, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2731, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2998, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/airflow/.local/lib/python3.13/site-packages/pandas/io/common.py", line 954, in get_handle
+    handle = open(handle, ioargs.mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/evals_out/fixtures/mi_01/sales.csv'
+[2026-12-22T21:12:11.064389Z] INFO - Marking task as FAILED. dag_id=sales_pipeline, task_id=load, run_id=eval__mi_01
