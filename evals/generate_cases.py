@@ -512,13 +512,14 @@ def build_cases() -> list[dict]:
 
     for spec in specs:
         cid = spec["case_id"]
+        split = spec["split"]
         dag_id = spec["dag_id"]
         run_id = f"eval__{cid}"
-        case_dir = FIXTURES_DIR / cid
+        case_dir = FIXTURES_DIR / split / cid
         case_dir.mkdir(parents=True, exist_ok=True)
         filename = DATA_FILES[dag_id]
         fixture_csv = case_dir / filename
-        rel_data_file: str | None = f"evals/fixtures/{cid}/{filename}"
+        rel_data_file: str | None = f"evals/fixtures/{split}/{cid}/{filename}"
 
         if spec.get("missing_file"):
             csv_path = case_dir / filename  # intentionally not created
@@ -563,7 +564,7 @@ def build_cases() -> list[dict]:
                 "expected_runbook": spec["expected_runbook"],
                 "expected_schema_source": filename,
                 "data_file": rel_data_file,
-                "log_file": f"evals/fixtures/{cid}/task.log",
+                "log_file": f"evals/fixtures/{split}/{cid}/task.log",
                 "exception_type": type(exc).__name__,
             }
         )

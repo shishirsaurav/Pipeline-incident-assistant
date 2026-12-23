@@ -125,7 +125,7 @@ services:
     volumes:
       - ./data:/app/data:ro
       - ./evals/cases.jsonl:/app/evals/cases.jsonl:ro
-      - ./evals/fixtures:/app/evals/fixtures:ro
+      - ./evals/fixtures/dev:/app/evals/fixtures/dev:ro
     ports:
       - "8000:8000"
     depends_on:

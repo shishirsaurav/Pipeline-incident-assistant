@@ -1,5 +1,7 @@
 # Pipeline Incident Assistant
 
+[![CI](https://github.com/shishirsaurav/Pipeline-incident-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/shishirsaurav/Pipeline-incident-assistant/actions/workflows/ci.yml)
+
 A **read-only AI agent** that investigates failed Apache Airflow runs, gathers evidence using structured tools, searches operational runbooks via hybrid RAG (pgvector + full-text RRF), and returns a validated JSON diagnosis (`root_cause`, `failure_type`, `summary`, `evidence`, `proposed_fix`, `confidence`, `sources`) for human approval.
 
 Built with **Airflow 3**, **PostgreSQL + pgvector**, **Gemini (`google-genai`)**, **FastAPI**, **Streamlit**, optional **Langfuse** tracing, and **Docker Compose**.
@@ -126,7 +128,7 @@ LANGFUSE_HOST=https://cloud.langfuse.com
 - **Row & step limits:** `run_readonly_sql` caps results at **50 rows**; `get_logs` returns the last **200 lines** with secret masking (URL passwords, Bearer tokens, API keys/passwords); agent loop stops at **8 steps** with **1 JSON repair attempt**.
 - **Prompt-injection hygiene:** System prompt treats all log, SQL, CSV, and runbook content strictly as untrusted data, never instructions.
 - **Resilience:** 3× exponential backoff on Airflow/transient LLM calls, rate-limit-aware backoff on `429`, fail-fast on permanent `4xx`, and automatic full-text fallback if embedding search fails.
-- **Test isolation:** `evals/test_cases.jsonl` is excluded from Docker builds, runbooks, and `/demo-cases`.
+- **Test isolation:** `evals/test_cases.jsonl` and `evals/fixtures/test/` are excluded from Docker builds, container mounts, runbooks, and `/demo-cases`.
 
 ---
 
@@ -152,14 +154,17 @@ Services:
 
 ### 3. Seed baseline schema snapshots & ingest runbooks
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m agent.tools.database
-.venv/bin/python runbooks/ingest.py
+# Run directly inside the api container (no local Python setup required)
+docker compose exec api python -m agent.tools.database
+docker compose exec api python runbooks/ingest.py
 ```
 
-### 4. Run CLI investigations or evaluations
+### 4. Run CLI investigations, tests, or evaluations (optional local `.venv`)
 ```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/pytest -v
+
 # Single dev case
 .venv/bin/python -m agent.loop --case sc_01
 

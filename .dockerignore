@@ -7,5 +7,6 @@ plugins
 __pycache__
 *.pyc
 evals/test_cases.jsonl
+evals/fixtures/test
 evals/results
 *.docx
